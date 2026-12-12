@@ -35,7 +35,16 @@
     width: 100%; height: 40px; padding: 0 12px 0 36px; border: 1px solid var(--line); border-radius: 6px;
     font: 14px "Poppins", "Segoe UI", sans-serif; color: var(--ink); background: var(--page);
   }
-  .search input::placeholder { color: var(--ink-3); }
+  .search input::placeholder { color: transparent; }
+  /* rotating hint: "Search, e.g. <word>" drawn over the empty box; the word slides up every 3 s */
+  .hint { position: absolute; left: 37px; right: 12px; top: 0; height: 40px; display: flex; align-items: center; gap: .3em;
+    font: 14px "Poppins", "Segoe UI", sans-serif; color: var(--ink-3); pointer-events: none; white-space: nowrap; overflow: hidden; transition: opacity .15s; }
+  .search input:not(:placeholder-shown) + .hint { opacity: 0; }
+  .hint .w { position: relative; display: inline-block; height: 40px; flex: 1; overflow: hidden; }
+  .hint .w i { position: absolute; left: 0; top: 0; line-height: 40px; font-style: normal; transition: transform .35s cubic-bezier(.2,.7,.2,1), opacity .35s; }
+  .hint .w i.in { transform: translateY(60%); opacity: 0; }
+  .hint .w i.out { transform: translateY(-60%); opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .hint .w i { transition: none; } }
   .search input:hover { border-color: #B9BEC4; }
   .search input:focus { outline: 2px solid var(--tab-on); outline-offset: 0; border-color: var(--tab-on); background: var(--paper); }
   .found { font-size: 12px; color: var(--ink-3); margin: 8px 10px 0; min-height: 1em; }
@@ -206,7 +215,8 @@
     <p class="sub">How to use it, step by step</p>
     <div class="search" role="search">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
-      <input id="q" type="search" placeholder="Search, e.g. quiz" aria-label="Search the tutorial" aria-describedby="found" autocomplete="off" spellcheck="false">
+      <input id="q" type="search" placeholder=" " aria-label="Search the tutorial, for example quiz" aria-describedby="found" autocomplete="off" spellcheck="false">
+      <span class="hint" id="hint" aria-hidden="true">Search, e.g. <span class="w"><i>quiz</i></span></span>
     </div>
     <p class="found" id="found" aria-live="polite"></p>
   </div>
@@ -821,6 +831,21 @@
   // the results as they show in the list (best first)
   function shown() { return items.filter(function (b) { return !b.hidden; }).sort(function (a, b) { return (+a.style.order || 0) - (+b.style.order || 0); }); }
   q.addEventListener('input', search);
+  // rotating search hint: next example every 3 s; waits while the box is focused or hovered,
+  // the tab is hidden, or reduced motion is on
+  (function () {
+    var w = document.querySelector('#hint .w'); if (!w) return;
+    var words = ['quiz', 'crossword', 'word hunt', 'video', 'website', 'PDF book', 'image hotspot', 'button', 'bottom bar', 'another screen', 'background'];
+    var k = 0, rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+    setInterval(function () {
+      if ((rm && rm.matches) || document.hidden || q.value || document.activeElement === q || q.matches(':hover')) return;
+      k = (k + 1) % words.length;
+      var old = w.querySelector('i:not(.out)'), n = document.createElement('i');
+      n.textContent = words[k]; n.className = 'in'; w.appendChild(n);
+      n.getBoundingClientRect(); n.className = '';
+      if (old) { old.className = 'out'; setTimeout(function () { old.remove(); }, 400); }
+    }, 3000);
+  })();
   q.addEventListener('keydown', function (e) {
     var vis = shown();
     if (e.key === 'Enter' && vis.length) { e.preventDefault(); vis[0].click(); }
