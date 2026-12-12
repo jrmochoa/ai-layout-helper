@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIT App Inventor Layout Helper Tutorial</title>
+<style>
+  @font-face { font-family: "Poppins"; src: url("../fonts/Poppins.ttf") format("truetype"); font-display: swap; }
+  :root {
+    --green: #A5CF47; --green-hover: #7D9D36; --green-dark: #5A7A16;
+    --tab: #EEF2E0; --tab-line: #D2E0A6; --tab-on: #8FC202;
+    --ink: #1F2328; --ink-2: #4A5058; --ink-3: #6B7178;
+    --line: #DADDE1; --paper: #FFFFFF; --page: #F6F7F4;
+    --warn-bg: #FFF7E0; --warn-line: #E8C766; --warn-ink: #6B4E00;
+    --mark: #FFE58A;
+    --edge: #444;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: 15px/1.6 "Poppins", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--page);
+    display: grid; grid-template-columns: 288px 1fr; overflow: hidden;
+  }
+  /* ---- side list: search, then the steps and the how-tos ---- */
+  nav {
+    background: var(--paper); border-right: 1px solid var(--line); overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  .top { position: sticky; top: 0; z-index: 1; background: var(--paper); padding: 22px 14px 10px; }
+  nav h1 { font-size: 15px; margin: 0 10px 2px; line-height: 1.3; }
+  nav .sub { font-size: 12px; color: var(--ink-3); margin: 0 10px 12px; }
+  .search { position: relative; margin: 0 2px; }
+  .search svg { position: absolute; left: 11px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+  .search input {
+    width: 100%; height: 40px; padding: 0 12px 0 36px; border: 1px solid var(--line); border-radius: 6px;
+    font: 14px "Poppins", "Segoe UI", sans-serif; color: var(--ink); background: var(--page);
+  }
+  .search input::placeholder { color: var(--ink-3); }
+  .search input:hover { border-color: #B9BEC4; }
+  .search input:focus { outline: 2px solid var(--tab-on); outline-offset: 0; border-color: var(--tab-on); background: var(--paper); }
+  .found { font-size: 12px; color: var(--ink-3); margin: 8px 10px 0; min-height: 1em; }
+  .found:empty { display: none; }
+  .list { display: flex; flex-direction: column; gap: 2px; padding: 4px 14px 22px; }
+  nav h2.grp { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin: 12px 10px 4px; line-height: 1.4; }
+  nav button.it {
+    all: unset; display: grid; grid-template-columns: 28px 1fr; align-items: center; column-gap: 10px;
+    padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; line-height: 1.35; color: var(--ink-2);
+  }
+  nav [hidden] { display: none !important; }
+  nav button.it:hover { background: var(--tab); }
+  nav button.it:focus-visible { outline: 2px solid var(--tab-on); outline-offset: 1px; }
+  nav button.it .n {
+    width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 13px; font-weight: 600; line-height: 1; border: 1px solid var(--line); background: var(--paper); color: var(--ink-2);
+  }
+  nav button.it .n svg { width: 15px; height: 15px; }
+  nav button.it .s { grid-column: 2; font-size: 12px; color: var(--ink-3); line-height: 1.4; margin-top: 2px; }
+  nav button.it .s:empty { display: none; }
+  nav button.it mark, main mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
+  nav button.it.done .n { background: var(--tab); border-color: var(--tab-line); color: var(--green-dark); }
+  nav button.it[aria-current="step"] { background: var(--tab); color: var(--ink); font-weight: 600; }
+  nav button.it[aria-current="step"] .n { background: var(--tab-on); border-color: var(--tab-on); color: var(--ink); }
+  .none { margin: 6px 10px; font-size: 13px; color: var(--ink-2); }
+  .none p { margin: 0 0 8px; }
+  .none .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .none button {
+    font: 13px "Poppins", "Segoe UI", sans-serif; padding: 3px 10px; border-radius: 4px; cursor: pointer;
+    border: 1px solid var(--tab-line); background: var(--paper); color: var(--ink);
+  }
+  .none button:hover { background: var(--tab); }
+  .none button:focus-visible { outline: 2px solid var(--tab-on); outline-offset: 1px; }
+  /* ---- the step ---- */
+  main { overflow-y: auto; display: flex; flex-direction: column; }
+  .wrap { width: min(100%, 760px); margin: 0 auto; padding: 34px 32px 24px; flex: 1; }
+  .count { font-size: 13px; color: var(--ink-3); margin: 0 0 4px; }
+  .bar { height: 4px; background: var(--tab); border-radius: 2px; overflow: hidden; margin-bottom: 22px; }
+  .bar i { display: block; height: 100%; background: var(--tab-on); width: 0; transition: width .25s ease-out; }
+  main h2 { font-size: 26px; line-height: 1.25; margin: 0 0 10px; }
+  main h2:focus { outline: none; }
+  section { display: none; }
+  section.on { display: block; animation: rise .22s ease-out; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { section.on { animation: none; } .bar i { transition: none; } }
+  p { margin: 0 0 12px; max-width: 65ch; }
+  ol, ul { margin: 0 0 14px; padding-left: 22px; max-width: 65ch; }
+  li { margin: 4px 0; }
+  b.k {
+    display: inline-block; font-weight: 600; font-size: 13px; line-height: 1.5; padding: 0 8px; border-radius: 4px;
+    background: var(--paper); border: 1px solid var(--edge); box-shadow: 1px 1px 0 var(--edge); white-space: nowrap;
+  }
+  .note, .warn { border-radius: 8px; padding: 12px 14px; margin: 16px 0; max-width: 65ch; font-size: 14px; }
+  .note { background: var(--tab); border: 1px solid var(--tab-line); }
+  .warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); }
+  .note strong, .warn strong { display: block; margin-bottom: 2px; }
+  main h3.sm { font-size: 16px; margin: 20px 0 6px; }
+  /* ---- small pictures of the real screens ---- */
+  .pic { margin: 18px 0 20px; display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
+  .card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.06);
+    padding: 12px; min-width: 220px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card h4 { margin: 10px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+  .row { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; padding: 6px 4px; border-radius: 4px; }
+  .row .ic { width: 30px; height: 30px; border-radius: 6px; background: var(--tab); display: grid; place-items: center; color: var(--green-dark); }
+  .row .ic svg { width: 18px; height: 18px; }
+  .row b { display: block; font-size: 13px; line-height: 1.3; }
+  .row small { display: block; font-size: 11px; color: var(--ink-3); line-height: 1.3; }
+  .tiles { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tiles span { font-size: 12px; padding: 3px 9px; border: 1px solid var(--tab-line); border-radius: 4px; background: var(--paper); }
+  .menu { background: var(--paper); border: 1px solid #000; border-radius: 4px; padding: 4px 0; min-width: 230px; font-size: 13px; }
+  .menu div { padding: 5px 14px; }
+  .menu .hl { background: #99CC00; color: var(--ink); }
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+  .menu .cap { font-size: 11px; color: var(--ink-3); padding-top: 2px; padding-bottom: 0; }
+  /* a small window of the helper: title, then its boxes */
+  .win { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.06); width: min(100%, 340px); font-size: 12px; overflow: hidden; }
+  .win .wt { font-weight: 600; font-size: 13px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  .win .wb { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .win .f { display: flex; flex-direction: column; gap: 3px; }
+  .win .f > span { color: var(--ink-3); font-size: 11px; }
+  .win .bx { border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; min-height: 26px; color: var(--ink); background: var(--paper); }
+  .win .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .win .ck { display: flex; align-items: center; gap: 6px; }
+  .win .ck i { width: 13px; height: 13px; border: 1px solid var(--edge); border-radius: 3px; display: inline-block; }
+  .win .ck i.on { background: var(--tab-on); border-color: var(--tab-on); }
+  .win .wf { display: flex; justify-content: flex-end; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--page); }
+  .win .wf span { padding: 3px 10px; border-radius: 4px; border: 1px solid var(--edge); background: var(--paper); font-weight: 600; }
+  .win .wf span.go { background: var(--green); }
+  .pt { position: relative; width: 210px; height: 170px; border-radius: 8px; background: #DDEBC0; border: 1px solid var(--line); overflow: hidden; }
+  .pt .cell { position: absolute; inset: 18px 24px; border-radius: 40%; background: #B9D88A; border: 3px solid #7FA94A; }
+  .pt .dot { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #2E7D32; color: #fff; border: 2px solid #fff; font-size: 9px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .phone {
+    width: 170px; height: 300px; border: 6px solid #2B2F33; border-radius: 22px; background: #E9F3D3; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; gap: 8px; padding: 14px 10px 0;
+  }
+  .phone .pb { background: var(--green); border: 1px solid var(--edge); box-shadow: 1px 1px 0 var(--edge); border-radius: 6px; text-align: center; font-size: 12px; font-weight: 600; padding: 6px; }
+  .phone .pc { background: #fff; border-radius: 8px; padding: 8px; font-size: 11px; line-height: 1.4; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .phone .pc b { display: block; font-size: 12px; }
+  .phone .nav { margin-top: auto; margin-left: -10px; margin-right: -10px; background: #fff; display: flex; justify-content: space-around; padding: 8px 0; font-size: 11px; border-top: 1px solid var(--line); }
+  .phone .sheet { margin: auto -10px 0; background: #fff; border-radius: 12px 12px 0 0; padding: 10px; font-size: 11px; line-height: 1.4; box-shadow: 0 -2px 8px rgba(0,0,0,.12); }
+  .phone .sheet b { display: block; font-size: 12px; }
+  .tbar {
+    display: flex; align-items: center; gap: 8px; background: #F3F4F1; border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 8px; font: 12px "Segoe UI", system-ui, sans-serif; width: min(100%, 560px);
+  }
+  .tbar .sp { flex: 1; color: var(--ink-3); }
+  .tbar .tb { padding: 4px 10px; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; }
+  .tbar .tb.acc { background: #005FB8; color: #fff; }
+  .tbar svg { width: 14px; height: 14px; }
+  /* a video (YouTube or Google Drive): picture first, plays here when clicked */
+  figure.vid { margin: 18px 0 20px; max-width: 640px; }
+  figure.vid .box { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #2B2F33; border: 1px solid var(--line); }
+  figure.vid button.play {
+    all: unset; position: absolute; inset: 0; cursor: pointer; display: grid; place-items: center;
+    background: #2B2F33 center / cover no-repeat;
+  }
+  figure.vid button.play::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.25); transition: background .15s; }
+  figure.vid button.play:hover::after { background: rgba(0,0,0,.1); }
+  figure.vid button.play:focus-visible { outline: 3px solid var(--tab-on); outline-offset: -3px; }
+  figure.vid .ring {
+    position: relative; z-index: 1; width: 64px; height: 64px; border-radius: 50%; background: var(--green);
+    border: 1px solid var(--edge); box-shadow: 1px 1px 0 var(--edge); display: grid; place-items: center;
+  }
+  figure.vid .ring svg { width: 26px; height: 26px; margin-left: 4px; }
+  figure.vid iframe, figure.vid video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+  figure.vid .off { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 14px; padding: 16px; text-align: center; }
+  figure.vid figcaption { font-size: 13px; color: var(--ink-2); margin-top: 6px; display: flex; gap: 6px; align-items: center; }
+  figure.vid figcaption svg { width: 14px; height: 14px; flex: none; color: var(--green-dark); }
+  table.t { border-collapse: collapse; font-size: 14px; margin: 6px 0 16px; max-width: 65ch; }
+  table.t th, table.t td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.t th { font-weight: 600; white-space: nowrap; }
+  /* ---- Back / Next ---- */
+  footer {
+    position: sticky; bottom: 0; z-index: 5; background: var(--page);
+    border-top: 1px solid var(--line); padding: 12px 32px;
+  }
+  footer .in { width: min(100%, 696px); margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+  footer .sp { flex: 1; font-size: 12px; color: var(--ink-3); }
+  .btn {
+    font: 600 14px "Poppins", "Segoe UI", sans-serif; padding: 8px 18px; border-radius: 4px; cursor: pointer;
+    border: 1px solid var(--edge); box-shadow: 1px 1px 0 var(--edge); background: var(--paper); color: var(--ink);
+    min-height: 40px;
+  }
+  .btn:hover { background: #DDD; }
+  .btn.go { background: var(--green); }
+  .btn.go:hover { background: #95BD3C; }
+  .btn:active { transform: translate(1px, 1px); box-shadow: none; }
+  .btn:focus-visible { outline: 2px solid #52A8EC; outline-offset: 2px; }
+  .btn[disabled] { opacity: .45; cursor: default; transform: none; box-shadow: 1px 1px 0 var(--edge); }
+  @media (max-width: 760px) {
+    body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow: auto; }
+    nav { max-height: 40vh; border-right: 0; border-bottom: 1px solid var(--line); }
+    .top { padding: 12px 16px 8px; }
+    nav h1, nav .sub { display: none; }
+    .list { padding: 4px 16px 12px; }
+    .wrap { padding: 22px 16px; }
+    footer { padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+<nav aria-label="Tutorial">
+  <div class="top">
+    <h1>MIT App Inventor Layout Helper</h1>
+    <p class="sub">How to use it, step by step</p>
+    <div class="search" role="search">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+      <input id="q" type="search" placeholder="Search, e.g. quiz" aria-label="Search the tutorial" aria-describedby="found" autocomplete="off" spellcheck="false">
+    </div>
+    <p class="found" id="found" aria-live="polite"></p>
+  </div>
+  <div class="list" id="list"></div>
+</nav>
+<main id="main">
+  <div class="wrap">
+    <p class="count" id="count">Step 1 of 9</p>
+    <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+
+    <!-- ================= Getting started =================
+         ADD A VIDEO to any page (YouTube or Google Drive, shared "Anyone with the link"):
+           <figure class="vid" data-src="https://youtu.be/VIDEO_ID">How to add a quiz</figure>
+           <figure class="vid" data-src="https://drive.google.com/file/d/FILE_ID/view">How to add a quiz</figure>
+         The words inside are the title under the video (search finds them too). -->
+
+
+    <section data-group="start" data-title="Welcome" data-k="start begin hello intro">
+      <h2>Welcome</h2>
+      <p>This app is <strong>MIT App Inventor</strong> with the <strong>Layout Helper</strong> inside it. The helper adds good-looking parts to your app in one click: buttons, info cards, a bottom bar and backgrounds. It also makes the blocks for you.</p>
+      <p>Go through the steps in order, or pick any step on the left. Looking for one thing, like a quiz? Type it in the <strong>search box</strong> at the top left. You can open this tutorial again at any time with the <b class="k">Tutorial</b> button at the top right of the app.</p>
+      <div class="pic">
+        <div class="tbar" aria-hidden="true">
+          <span>←</span><span>→</span><span>⟳</span><span>⌂</span>
+          <span class="sp">MIT App Inventor</span>
+          <span class="tb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.5"/><path d="M6.2 6.2a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4M8 11.4v.1"/></svg>Tutorial</span>
+          <span class="tb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4M8 4.8v.1"/></svg></span>
+        </div>
+      </div>
+    </section>
+
+    <section data-group="start" data-title="Sign in with your code" data-k="login log in revisit code account password">
+      <h2>Sign in with your code</h2>
+      <p>The app opens on App Inventor's sign-in page. It uses a <strong>revisit code</strong> instead of a Google account.</p>
+      <ol>
+        <li><strong>You have a code:</strong> type its four words in the four boxes, then press <b class="k">Enter with Revisit Code</b>.</li>
+        <li><strong>No code yet:</strong> press <b class="k">Continue Without An Account</b>. App Inventor makes a new code for you. <strong>Write it down</strong> in your notebook right away.</li>
+      </ol>
+      <div class="warn"><strong>Keep your code safe</strong>When you close this app, it forgets that you signed in (like a Guest window). Your projects stay saved in App Inventor under your code. Without the code you cannot open them again.</div>
+    </section>
+
+    <section data-group="start" data-title="Start a project" data-k="new project open my projects name">
+      <h2>Start a project</h2>
+      <ol>
+        <li>Open <b class="k">Projects</b> and choose <b class="k">Start new project</b>.</li>
+        <li>Type a name with no spaces, for example <code>MyVolcanoApp</code>, and press <b class="k">OK</b>.</li>
+        <li>To keep working on an old project, open <b class="k">My Projects</b> and click its name.</li>
+      </ol>
+      <p>The middle of the screen shows a phone. Everything you add shows up on it.</p>
+    </section>
+
+    <section data-group="start" data-title="Add parts" data-k="add list palette part">
+      <h2>Add parts from the Add list</h2>
+      <p>The <strong>Add</strong> list on the left replaces App Inventor's long Palette. Click a row and the part goes at the end of the screen.</p>
+      <div class="pic" aria-hidden="true">
+        <div class="card">
+          <h3>Add</h3>
+          <h4>One part</h4>
+          <div class="row"><span class="ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="6" width="15" height="8" rx="3"/></svg></span><span><b>Button</b><small>You design it next.</small></span></div>
+          <div class="row"><span class="ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M6 7h8M6 10.5h8M6 13.5h5"/></svg></span><span><b>Info card</b><small>A heading and text.</small></span></div>
+          <div class="row"><span class="ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><circle cx="8" cy="9" r="1.6"/><circle cx="13" cy="12" r="1.6"/></svg></span><span><b>Image hotspot</b><small>A picture with spots to tap.</small></span></div>
+          <h4>Bottom bar</h4>
+          <div class="tiles"><span>Back</span><span>Both</span><span>Next</span><span>Home</span></div>
+          <h4>Screen</h4>
+          <div class="row"><span class="ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="m3.5 14 4-4 3 3 2-2 4 4"/></svg></span><span><b>Background</b><small>A colour or a picture.</small></span></div>
+          <div class="tiles"><span>Top</span><span>Middle</span><span>Bottom</span></div>
+        </div>
+        <div class="phone">
+          <div class="pc"><b>Volcanoes</b>A volcano is an opening where hot rock comes out.</div>
+          <div class="pb">Start</div>
+          <div class="nav"><span>Back</span><span>Home</span><span>Next</span></div>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Bottom bar</strong> puts Back, Next or Home buttons at the very bottom of the screen.</li>
+        <li><strong>Line up</strong> (Top, Middle, Bottom) moves your parts up or down the screen.</li>
+        <li>Need a part that is not in the list? Click <b class="k">All parts</b> at the bottom to see App Inventor's full Palette, then <b class="k">Simple list</b> to come back.</li>
+      </ul>
+      <p>Each part has its own how-to under <strong>How to add</strong> on the left.</p>
+    </section>
+
+    <section data-group="start" data-title="Change a part" data-k="right-click right click menu edit">
+      <h2>Change a part: right-click it</h2>
+      <p><strong>Right-click</strong> a part on the phone. A menu shows what you can do with it.</p>
+      <div class="pic" aria-hidden="true">
+        <div class="menu">
+          <div class="cap">A button</div>
+          <div>Set the text…</div>
+          <div class="hl">Design the button…</div>
+          <hr>
+          <div class="cap">An info card</div>
+          <div>Edit the words…</div>
+          <div>Card style…</div>
+          <div>Duplicate the info card</div>
+        </div>
+      </div>
+      <ul>
+        <li><b class="k">Design the button…</b> picks colours, corners, shadow and font for a button.</li>
+        <li><b class="k">Edit the words…</b> writes the heading and text of an info card: bold, lists, tables, links, pictures, equations and even a YouTube video.</li>
+        <li><b class="k">Card style…</b> changes the card's colour, corners and shadow.</li>
+      </ul>
+      <div class="note"><strong>Made a mistake?</strong>Each change can be undone, so try things out.</div>
+    </section>
+
+    <section data-group="start" data-title="Make a button do something" data-k="click tap action blocks when clicked">
+      <h2>Make a button do something</h2>
+      <p>Right-click a button. The second half of the menu says what happens when someone taps it. The helper makes the blocks for you, so you do not need to drag them yourself.</p>
+      <div class="pic" aria-hidden="true">
+        <div class="menu">
+          <div class="cap">When it is clicked</div>
+          <div>Open another screen…</div>
+          <div>Open a website…</div>
+          <div class="hl">Play a video…</div>
+          <div>Open a PDF book…</div>
+          <div>Add a quiz…</div>
+          <div>Add a crossword…</div>
+          <div>Add a word hunt…</div>
+        </div>
+      </div>
+      <p>To change it later, right-click the button again. The menu then says what it does now, for example <b class="k">Change the video…</b>.</p>
+    </section>
+
+    <section data-group="start" data-title="Try it on a phone" data-k="companion qr code tablet android test wifi">
+      <h2>Try it on a phone</h2>
+      <ol>
+        <li>Install <strong>MIT AI2 Companion</strong> on the phone or tablet (Play Store).</li>
+        <li>In App Inventor, open <b class="k">Connect</b> and choose <b class="k">AI Companion</b>. A QR code shows up.</li>
+        <li>Open the Companion app and scan the code. The phone and this computer must be on the same Wi-Fi.</li>
+      </ol>
+      <p>Your app opens on the phone and changes as you work.</p>
+      <div class="note"><strong>Looks different on the phone?</strong>Some designs (button styles, the words in info cards) are drawn by the phone itself. Always check your app on a real phone.</div>
+    </section>
+
+    <section data-group="start" data-title="Save and finish" data-k="save apk build install">
+      <h2>Save and finish</h2>
+      <ul>
+        <li>App Inventor <strong>saves by itself</strong> while you work. You do not need a Save button.</li>
+        <li>To put your app on a phone for good, open <b class="k">Build</b> and choose <b class="k">Android App (.apk)</b>.</li>
+        <li>Before you close the app, check that your revisit code is written down.</li>
+      </ul>
+      <div class="warn"><strong>Closing signs you out</strong>Next time, sign in with the same code to see your projects again.</div>
+    </section>
+
+    <section data-group="start" data-title="Updates and About" data-k="update version new about download">
+      <h2>Updates and About</h2>
+      <p>When a new version of the MIT App Inventor Layout Helper is ready, a blue <b class="k">Update to …</b> button shows at the top right. Click it: the app downloads the new version, closes and opens again by itself.</p>
+      <div class="pic" aria-hidden="true">
+        <div class="tbar">
+          <span class="sp">MIT App Inventor</span>
+          <span class="tb acc"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M4.5 6.8 8 10.3l3.5-3.5M3 13.5h10"/></svg>Update to 1.2.0</span>
+          <span class="tb">Tutorial</span>
+          <span class="tb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4M8 4.8v.1"/></svg></span>
+        </div>
+      </div>
+      <p>The <b class="k">ⓘ</b> button (About) shows which version you have and lets you check for updates yourself. It also has the link to message the maker: <strong>t.me/jrmochoa</strong>.</p>
+      <p>Next: the <strong>How to add</strong> guides, one for each thing the helper can make.</p>
+    </section>
+
+    <!-- ================= How to add ================= -->
+
+    <section data-group="guide" data-ic="hotspot" data-title="Image hotspot" data-k="picture spots tap dots label diagram parts cell map zoom">
+      <h2>Image hotspot</h2>
+      <p>A picture with numbered dots. Tap a dot on the phone and a sheet slides up with a heading and some words. It is good for a diagram, like the parts of a cell or places on a map.</p>
+      <figure class="vid" data-src="https://drive.google.com/file/d/1F7mnWXWcZAo2EYrwBlwR3LhHUsnUK4aV/view" data-pic="vid_hotspot.webp">How to add an image hotspot</figure>
+      <div class="pic" aria-hidden="true">
+        <div class="pt"><div class="cell"></div><span class="dot" style="left:50%;top:30%">1</span><span class="dot" style="left:30%;top:55%">2</span><span class="dot" style="left:70%;top:62%">3</span></div>
+        <div class="phone"><div class="pt" style="width:auto;height:120px"><div class="cell" style="inset:12px 16px"></div><span class="dot" style="left:50%;top:30%">1</span><span class="dot" style="left:30%;top:58%">2</span></div><div class="sheet"><b>Nucleus</b>The control centre of the cell.</div></div>
+      </div>
+      <ol>
+        <li>In the <strong>Add</strong> list, click <b class="k">Image hotspot</b>. A sample (a plant cell with 10 spots) goes in, and the <strong>Edit hotspots</strong> window opens.</li>
+        <li>Click <b class="k">Change picture…</b> to use your own picture (PNG, JPG or SVG, up to 5 MB). Pick a shape for the phone, <strong>Square</strong>, <strong>Wide 4 : 3</strong> or <strong>Tall 3 : 4</strong>, and crop it.</li>
+        <li><strong>Click the picture</strong> where a spot goes. You can have up to 30 spots.</li>
+        <li>Move a spot by dragging it, or with the arrow keys (hold Shift to move it faster). <b class="k">Delete</b> removes it.</li>
+        <li>In the list of spots, press <b class="k">Edit the words…</b> to write its <strong>Heading</strong> (up to 60 letters) and its <strong>Words</strong>.</li>
+        <li>Pick a <strong>Spot colour</strong>, then press <b class="k">Save changes</b>.</li>
+      </ol>
+      <p>To change it later, right-click the picture and choose <b class="k">Edit hotspots…</b>. To change the order, drag a spot in the list by its number.</p>
+      <div class="note"><strong>On the phone</strong>Pinch, double-tap or press the round button to zoom in on the picture.</div>
+      <div class="warn"><strong>Easy to tap</strong>The window warns you when two spots are very close, or a spot is at the very edge. Move them a little so a finger can tap them.</div>
+    </section>
+
+    <section data-group="guide" data-ic="quiz" data-title="Quiz" data-k="questions test exam multiple choice true false short answer score mark timer feedback assessment">
+      <h2>Quiz</h2>
+      <p>A button opens a quiz full screen inside the app, with an X to come back. Questions can be multiple choice, true/false or short answer.</p>
+      <figure class="vid" data-src="https://drive.google.com/file/d/1enxaEfe3LIvAl6vyJ3OflwwOKZkG6PD8/view" data-pic="vid_quiz.webp">How to add a quiz</figure>
+      <div class="pic" aria-hidden="true">
+        <div class="win">
+          <div class="wt">Add a quiz</div>
+          <div class="wb">
+            <div class="f"><span>Quiz name</span><div class="bx">The Solar System</div></div>
+            <div class="ck"><i class="on"></i>Shuffle questions</div>
+            <div class="two"><div class="f"><span>Question type</span><div class="bx">Multiple choice</div></div><div class="f"><span>Time limit</span><div class="bx">None</div></div></div>
+            <div class="f"><span>Question text</span><div class="bx">Which planet is closest to the Sun?</div></div>
+          </div>
+          <div class="wf"><span>Cancel</span><span class="go">Save changes</span></div>
+        </div>
+      </div>
+      <ol>
+        <li>Add a button, then <strong>right-click</strong> it and choose <b class="k">Add a quiz…</b>.</li>
+        <li>Give it a <strong>Quiz name</strong>. A <strong>Description</strong> and a <strong>Logo</strong> are optional.</li>
+        <li>Press <b class="k">Add a question</b> and pick its <strong>Question type</strong>:
+          <ul>
+            <li><strong>Multiple choice</strong>: write up to 6 choices and mark the correct answer.</li>
+            <li><strong>True/False</strong>: pick which one is right.</li>
+            <li><strong>Short answer</strong>: write the correct answer. <b class="k">Add another answer</b> accepts other spellings (up to 10). <strong>Case sensitivity</strong> says if capital letters must match.</li>
+          </ul>
+        </li>
+        <li>For each question you can also add an <strong>Image</strong>, a <strong>Mark</strong>, a <strong>Time limit</strong> and <strong>General feedback</strong> (shown after the answer, right or wrong).</li>
+        <li>Tick <strong>Shuffle questions</strong> or <strong>Allow review after the quiz</strong> if you want them, then press <b class="k">Save changes</b>.</li>
+      </ol>
+      <p>A quiz can have up to 100 questions. Drag a question by its number to change the order. To change it later, right-click the button and choose <b class="k">Edit quiz…</b>.</p>
+      <div class="note"><strong>Something missing?</strong>If a question is not finished, a <strong>Fix these first</strong> list shows what to fix before it saves.</div>
+    </section>
+
+    <section data-group="guide" data-ic="crossword" data-title="Crossword" data-k="puzzle words clues answers across down hints vocabulary">
+      <h2>Crossword</h2>
+      <p>A button opens a crossword full screen inside the app. You write the answers and their clues; the helper fits the words into the grid.</p>
+      <figure class="vid" data-src="https://drive.google.com/file/d/1TJ9nq01hJG9sI1gw8yrdyQ3Nq9tia0rN/view" data-pic="vid_crossword.webp">How to add a crossword</figure>
+      <div class="pic" aria-hidden="true">
+        <div class="win">
+          <div class="wt">Add a crossword</div>
+          <div class="wb">
+            <div class="f"><span>Crossword name</span><div class="bx">Parts of a Plant</div></div>
+            <div class="two"><div class="f"><span>Answer</span><div class="bx">ROOT</div></div><div class="f"><span>Clue</span><div class="bx">Takes in water from the soil</div></div></div>
+            <div class="two"><div class="f"><span>Answer</span><div class="bx">LEAF</div></div><div class="f"><span>Clue</span><div class="bx">Makes food from sunlight</div></div></div>
+          </div>
+          <div class="wf"><span>Cancel</span><span class="go">Save changes</span></div>
+        </div>
+      </div>
+      <ol>
+        <li>Right-click a button and choose <b class="k">Add a crossword…</b>.</li>
+        <li>Give it a <strong>Crossword name</strong> (a <strong>Description</strong> and <strong>Logo</strong> are optional).</li>
+        <li>For each word, type the <strong>Answer</strong> and its <strong>Clue</strong>. Press <b class="k">Add a word</b> for the next one (up to 30 words).</li>
+        <li>Choose the <strong>Hints</strong>: <strong>No hints</strong>, or a number. Each hint fills in one letter.</li>
+        <li>Press <b class="k">Save changes</b>.</li>
+      </ol>
+      <ul>
+        <li>An answer needs at least 2 letters. Spaces, numbers and marks are left out; letters like Ñ and É become N and E.</li>
+        <li>A clue must not show its own answer, and each word needs its own clue.</li>
+      </ul>
+      <p>To change it later, right-click the button and choose <b class="k">Edit crossword…</b>.</p>
+    </section>
+
+    <section data-group="guide" data-ic="wordhunt" data-title="Word hunt" data-k="word search find words letters grid puzzle level easy normal hard hints vocabulary">
+      <h2>Word hunt</h2>
+      <p>A word search: the words hide in a grid of letters, and the player finds them. It opens full screen inside the app.</p>
+      <figure class="vid" data-src="https://drive.google.com/file/d/1Juecmi00cboHPDArWDM7lTRdapHqdM2d/view" data-pic="vid_wordhunt.webp">How to add a word hunt</figure>
+      <ol>
+        <li>Right-click a button and choose <b class="k">Add a word hunt…</b>.</li>
+        <li>Give it a <strong>Word hunt name</strong> (a <strong>Description</strong> and <strong>Logo</strong> are optional).</li>
+        <li>Pick a <strong>Level</strong>:
+          <table class="t">
+            <tr><th>Easy</th><td>Words go across and down.</td></tr>
+            <tr><th>Normal</th><td>Words go across, down and on the slant.</td></tr>
+            <tr><th>Hard</th><td>Words go every way, even backwards.</td></tr>
+          </table>
+        </li>
+        <li>Choose the <strong>Hints</strong>. Each hint shows where a word starts.</li>
+        <li>Type the words, 2 to 12 letters each, up to 25 words. Press <b class="k">Add a word</b> for each new one, then <b class="k">Save changes</b>.</li>
+      </ol>
+      <div class="note"><strong>Tip</strong>Paste a list of words (one per line, or with commas) into a box to add them all at once.</div>
+      <p>To change it later, right-click the button and choose <b class="k">Edit word hunt…</b>.</p>
+    </section>
+
+    <section data-group="guide" data-ic="book" data-title="PDF book" data-k="pdf book pages flip module reading document file">
+      <h2>PDF book</h2>
+      <p>A button opens a PDF as a book: the pages turn like paper, full screen inside the app, with an X to come back.</p>
+      <figure class="vid" data-src="https://drive.google.com/file/d/173lv0U3YyA3kYgD6TmI5_BWZmwGwi5Ax/view" data-pic="vid_pdfbook.webp">How to add a PDF book</figure>
+      <ol>
+        <li>Right-click a button and choose <b class="k">Open a PDF book…</b>.</li>
+        <li>In <strong>PDF</strong>, pick one already in Media, or <b class="k">Pick a PDF from this computer…</b>.</li>
+        <li>Press <b class="k">Add</b>.</li>
+      </ol>
+      <p>To use another PDF later, right-click the button and choose <b class="k">Change the PDF book…</b>.</p>
+    </section>
+
+    <section data-group="guide" data-ic="video" data-title="Video" data-k="youtube video play movie mp4 google drive watch">
+      <h2>Video</h2>
+      <p>A button plays a video full screen inside the app, with an X to come back. No new screen is needed.</p>
+      <ol>
+        <li>Right-click a button and choose <b class="k">Play a video…</b>.</li>
+        <li>Paste the <strong>Video link</strong>: YouTube, Google Drive or an .mp4 link.</li>
+        <li><strong>Title in the bar</strong> is optional. Leave it empty to show the video's own title.</li>
+        <li><strong>Auto play</strong> plays it with sound when it opens. If the phone needs a tap first, a Play button shows.</li>
+        <li>Press <b class="k">Add</b>.</li>
+      </ol>
+      <p>To use another video later, right-click the button and choose <b class="k">Change the video…</b>. A video can also go inside an info card's words: see <strong>Words in an info card</strong>.</p>
+    </section>
+
+    <section data-group="guide" data-ic="web" data-title="Website" data-k="website link url internet page browser web">
+      <h2>Website</h2>
+      <p>A button opens a website inside the app, with an X to come back.</p>
+      <ol>
+        <li>Right-click a button and choose <b class="k">Open a website…</b>.</li>
+        <li>Paste the <strong>Website link</strong> (it starts with https://).</li>
+        <li><strong>Title in the bar</strong> is optional. Leave it empty to show the page's own title.</li>
+        <li>Press <b class="k">Add</b>.</li>
+      </ol>
+      <p>To change it later, right-click the button and choose <b class="k">Change the website…</b>.</p>
+    </section>
+
+    <section data-group="guide" data-ic="screen" data-title="Another screen" data-k="screen page open next navigate new screen">
+      <h2>Another screen</h2>
+      <p>A button opens another screen of your app, for example a page for each topic.</p>
+      <ol>
+        <li>Right-click a button and choose <b class="k">Open another screen…</b>.</li>
+        <li>In <strong>Screen to open</strong>, pick a screen, or <b class="k">Add another screen…</b> and type a <strong>New screen name</strong>. Use letters, numbers and _ only, and start with a letter.</li>
+        <li>Press <b class="k">Add</b>.</li>
+      </ol>
+      <p>On the new screen, add a <strong>Bottom bar</strong> with Back or Home so people can come back.</p>
+    </section>
+
+    <section data-group="guide" data-ic="words" data-title="Words in an info card" data-k="text edit the words bold font title heading list table equation math picture image youtube link line quote size">
+      <h2>Words in an info card</h2>
+      <p>Right-click an info card and choose <b class="k">Edit the words…</b>. Select some words, then press a button above them: only those words change.</p>
+      <table class="t">
+        <tr><th>Text, Title, Heading, Subheading, Quote</th><td>What kind of line it is.</td></tr>
+        <tr><th>Bigger / smaller words</th><td>The size of the selected words.</td></tr>
+        <tr><th>Font</th><td>Pick a font, or <b class="k">Add your font…</b> (a .ttf or .otf file).</td></tr>
+        <tr><th>Bold, italic, underline</th><td>Also strike through, raised (x²) and lowered (x₂).</td></tr>
+        <tr><th>Link</th><td>The words open a website or another screen.</td></tr>
+        <tr><th>Line up, lists</th><td>Left, centre or right; bullet or numbered list.</td></tr>
+        <tr><th>Table</th><td>3 rows and 3 columns, the top row for headings.</td></tr>
+        <tr><th>Line</th><td>A line across the words.</td></tr>
+        <tr><th>Picture</th><td>From Media or this computer (or drop one on the words). Double-click it to crop or size it.</td></tr>
+        <tr><th>Equation</th><td>Works without internet. Double-click it to change it.</td></tr>
+        <tr><th>YouTube video</th><td>Paste its link. On the phone a tap plays it full screen.</td></tr>
+        <tr><th>Plain words</th><td>Takes away bold, colour, font and size.</td></tr>
+      </table>
+      <p>Too many buttons? Press <b class="k">Fewer</b> to show only the main ones, and <b class="k">All</b> to see them all again. Press <b class="k">Save</b> when you are done.</p>
+    </section>
+
+    <section data-group="guide" data-ic="brush" data-title="Design a button" data-k="button style colour color icon font shadow corners card tiles look">
+      <h2>Design a button</h2>
+      <figure class="vid" data-src="https://drive.google.com/file/d/11CP008qgDIR5BSLnceGj4fqA6pSCM0nf/view" data-pic="vid_buttons.webp">How to make buttons</figure>
+      <ol>
+        <li>Add a button from the <strong>Add</strong> list. Right-click it and choose <b class="k">Set the text…</b> to change its words.</li>
+        <li>Right-click it again and choose <b class="k">Design the button…</b>.</li>
+        <li>Pick a look: <strong>Buttons</strong> (a normal button) or <strong>Cards</strong> (square tiles, 2 in a row, with a big icon or your picture and the words under it).</li>
+        <li>Change the colours, <strong>Font</strong>, <strong>Icon</strong> and where it sits, <strong>Shadow</strong> and corners, then save.</li>
+      </ol>
+      <p>Want two or three buttons in one row? Right-click a button and choose <b class="k">Add a button beside it</b>.</p>
+      <div class="note"><strong>Check it on a phone</strong>Button designs are drawn by the phone, so try your app with the AI Companion.</div>
+    </section>
+
+    <section data-group="guide" data-ic="bar" data-title="Bottom bar" data-k="back next home navigation bar bottom buttons">
+      <h2>Bottom bar</h2>
+      <p>A bar with <strong>Back</strong>, <strong>Next</strong> or <strong>Home</strong> buttons that stays at the very bottom of the screen.</p>
+      <ol>
+        <li>In the <strong>Add</strong> list, under <strong>Bottom bar</strong>, click <b class="k">Back</b>, <b class="k">Both</b>, <b class="k">Next</b> or <b class="k">Home</b>.</li>
+        <li>To swap it for another kind, right-click a bar button and pick a new tile.</li>
+        <li><b class="k">Card style…</b> on a bar button changes the bar's colour, corners and shadow.</li>
+      </ol>
+      <p><strong>Next</strong> opens the screen you choose, and keeps it. <strong>Home</strong> goes back to the first screen.</p>
+    </section>
+
+    <section data-group="guide" data-ic="bg" data-title="Background and line up" data-k="background colour color picture wallpaper top middle bottom line up scrollable">
+      <h2>Background and line up</h2>
+      <h3 class="sm">Background</h3>
+      <ol>
+        <li>In the <strong>Add</strong> list, under <strong>Screen</strong>, click <b class="k">Background</b>.</li>
+        <li>Choose <strong>Colour</strong> or <strong>Picture</strong>. For a picture, pick one from Media or <b class="k">From this computer…</b> (PNG or JPG, up to 5 MB).</li>
+        <li>Press <b class="k">Set background</b>.</li>
+      </ol>
+      <h3 class="sm">Line up</h3>
+      <p>Click <b class="k">Top</b>, <b class="k">Middle</b> or <b class="k">Bottom</b> under <strong>Screen</strong> to move all your parts up or down the screen.</p>
+      <div class="warn"><strong>Scrollable screens</strong>A screen that scrolls always starts at the top. When your parts fit on the phone, press <b class="k">Turn Scrollable off</b> so you can line them up.</div>
+    </section>
+
+    <section data-group="guide" data-ic="move" data-title="Move, copy and delete" data-k="move up down order duplicate copy delete remove undo">
+      <h2>Move, copy and delete</h2>
+      <p>Right-click a part to change where it is:</p>
+      <ul>
+        <li><b class="k">Move up</b>, <b class="k">Move down</b>, <b class="k">Move to the top</b>, <b class="k">Move to the bottom</b>.</li>
+        <li><b class="k">Duplicate the info card</b>: a copy goes right under it.</li>
+        <li><b class="k">Add a button beside it</b>: a new button in the same row.</li>
+        <li><b class="k">Delete…</b> is the last item. It takes the whole part and its blocks.</li>
+      </ul>
+      <div class="note"><strong>Undo</strong>Deleted something by mistake? Undo puts it back.</div>
+      <p>That's it. Have fun making your app!</p>
+    </section>
+  </div>
+  <footer>
+    <div class="in">
+      <button class="btn" id="back" type="button">Back</button>
+      <span class="sp">Tip: the ← and → keys also work. Ctrl+F searches.</span>
+      <button class="btn go" id="next" type="button">Next</button>
+    </div>
+  </footer>
+</main>
+<script>
+(function () {
+  var GROUPS = { start: 'Getting started', guide: 'How to add' };
+  var IC = {
+    hotspot: '<rect x="2.5" y="3.5" width="15" height="13" rx="2"/><circle cx="8" cy="9" r="1.6"/><circle cx="13" cy="12" r="1.6"/>',
+    quiz: '<rect x="3.5" y="2.5" width="13" height="15" rx="2"/><path d="m6.5 7 1.3 1.3L10 6M6.5 12.5l1.3 1.3L10 11.5M12 7.5h2M12 13h2"/>',
+    crossword: '<path d="M3 3h5v5H3zM8 8h5v5H8zM13 8h4v5h-4zM8 13h5v4H8zM8 3h5v5H8z"/>',
+    wordhunt: '<circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4M6.5 8.5h4"/>',
+    book: '<path d="M10 5.5C8.5 4 6 3.5 3 3.5v12c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2v-12c-3 0-5.5.5-7 2zM10 5.5v12"/>',
+    video: '<rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="m8.5 7.5 4 2.5-4 2.5z"/>',
+    web: '<circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2 2 3 4.5 3 7s-1 5-3 7c-2-2-3-4.5-3-7s1-5 3-7z"/>',
+    screen: '<rect x="5.5" y="2.5" width="9" height="15" rx="2"/><path d="M9 14.5h2"/>',
+    words: '<path d="M4 5h12M4 9h12M4 13h8"/>',
+    brush: '<rect x="2.5" y="6" width="15" height="8" rx="3"/>',
+    bar: '<rect x="3" y="3" width="14" height="14" rx="2"/><path d="M3 13h14M7 15h0M13 15h0"/>',
+    bg: '<rect x="3" y="3" width="14" height="14" rx="2"/><path d="m3.5 14 4-4 3 3 2-2 4 4"/>',
+    move: '<path d="M10 3v14M6.5 6.5 10 3l3.5 3.5M6.5 13.5 10 17l3.5-3.5"/>'
+  };
+  var secs = [].slice.call(document.querySelectorAll('main section'));
+  // ---------- videos: <figure class="vid" data-src="YouTube or Google Drive link">Title</figure> ----------
+  var PLAY = '<svg viewBox="0 0 24 24" fill="#1F2328" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+  var FILM = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="m6.5 6 3.5 2-3.5 2z"/></svg>';
+  function videoOf(src) {
+    var m = src.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
+    if (m) return { embed: 'https://www.youtube-nocookie.com/embed/' + m[1] + '?autoplay=1&rel=0&modestbranding=1', pic: 'https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg' };
+    m = src.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]{20,})/);
+    // Drive: play the file itself (one click, our own player); Drive's own page is only the fallback
+    if (m) return { file: 'https://drive.usercontent.google.com/download?id=' + m[1] + '&export=download', embed: 'https://drive.google.com/file/d/' + m[1] + '/preview', pic: 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1280' };
+    return null;
+  }
+  [].slice.call(document.querySelectorAll('figure.vid')).forEach(function (f) {
+    var v = videoOf(f.dataset.src || ''), title = f.textContent.trim() || 'Video';
+    if (v && f.dataset.pic) v.pic = f.dataset.pic;   // our own cover (Drive's is the blank first frame)
+    f.textContent = '';
+    var box = document.createElement('div'); box.className = 'box';
+    var cap = document.createElement('figcaption'); cap.innerHTML = FILM; cap.appendChild(document.createTextNode(title));
+    f.appendChild(box); f.appendChild(cap);
+    f._reset = function () {
+      box.innerHTML = '';
+      if (!v) { box.innerHTML = '<div class="off">This video link is not a YouTube or Google Drive link.</div>'; return; }
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'play';
+      b.setAttribute('aria-label', 'Play the video: ' + title);
+      if (v.pic) b.style.backgroundImage = 'url("' + v.pic + '")';
+      b.innerHTML = '<span class="ring">' + PLAY + '</span>';
+      b.onclick = function () {
+        if (!navigator.onLine) { box.innerHTML = '<div class="off">The video needs the internet. Connect, then try again.</div>'; setTimeout(f._reset, 4000); return; }
+        var frame = function () {
+          var i = document.createElement('iframe'); i.src = v.embed; i.title = title;
+          i.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; i.allowFullscreen = true;
+          i.referrerPolicy = 'strict-origin-when-cross-origin';
+          box.innerHTML = ''; box.appendChild(i);
+        };
+        if (!v.file) { frame(); return; }
+        var d = document.createElement('video'); d.controls = true; d.playsInline = true; d.preload = 'auto';
+        d.setAttribute('aria-label', title); if (v.pic) d.poster = v.pic;
+        d.onerror = frame;                       // the file cannot be played here: use Drive's own player
+        d.src = v.file;
+        box.innerHTML = ''; box.appendChild(d);
+        var go = d.play(); if (go && go.catch) go.catch(function (e) { if (e && e.name !== 'AbortError' && e.name !== 'NotAllowedError') frame(); });
+      };
+      box.appendChild(b);
+    };
+    f._reset();
+  });
+  var list = document.getElementById('list'), q = document.getElementById('q'), found = document.getElementById('found');
+  var KEY = 'aih-tutorial-step', SEEN = 'aih-tutorial-seen';
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+  var seen = {}; try { seen = JSON.parse(get(SEEN) || '{}') || {}; } catch (e) { seen = {}; }
+
+  // the side list: a heading per group, a button per page
+  var items = [], heads = {};
+  secs.forEach(function (s, i) {
+    var g = s.dataset.group;
+    if (!heads[g]) {
+      var h = document.createElement('h2'); h.className = 'grp'; h.textContent = GROUPS[g];
+      list.appendChild(h); heads[g] = h;
+    }
+    var inGroup = secs.filter(function (x) { return x.dataset.group === g; });
+    s._pos = inGroup.indexOf(s); s._of = inGroup.length;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'it';
+    b.innerHTML = '<span class="n" aria-hidden="true"></span><span class="t"></span><span class="s"></span>';
+    var n = b.querySelector('.n');
+    if (s.dataset.ic && IC[s.dataset.ic]) n.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + IC[s.dataset.ic] + '</svg>';
+    else n.textContent = s._pos + 1;
+    b.querySelector('.t').textContent = s.dataset.title;
+    b.onclick = function () { show(i, true); };
+    list.appendChild(b);
+    // what search looks in: the title, extra words, and the page's words (not its heading or the small pictures)
+    var parts = [], w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (t) { return t.parentNode.closest('h2, [aria-hidden="true"]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
+    });
+    while (w.nextNode()) parts.push(w.currentNode.nodeValue);
+    s._text = parts.join(' ').replace(/\s+([.,:;!?…)])/g, '$1').replace(/\s+/g, ' ').trim();
+    s._title = s.dataset.title.toLowerCase();
+    s._k = (s.dataset.k || '').toLowerCase();
+    s._body = s._text.toLowerCase();
+    items.push(b);
+  });
+  var none = document.createElement('div'); none.className = 'none'; none.hidden = true; list.appendChild(none);
+
+  var cur = 0;
+  function show(i, focus) {
+    cur = Math.max(0, Math.min(secs.length - 1, i));
+    var s = secs[cur];
+    seen[cur] = 1; put(SEEN, JSON.stringify(seen)); put(KEY, String(cur));
+    secs.forEach(function (x, j) {
+      // a video on the page you leave stops
+      if (x.classList.contains('on') && j !== cur) [].slice.call(x.querySelectorAll('figure.vid')).forEach(function (f) { if (f.querySelector('iframe, video')) f._reset(); });
+      x.classList.toggle('on', j === cur);
+    });
+    items.forEach(function (b, j) {
+      if (j === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      b.classList.toggle('done', !!seen[j] && j !== cur);
+    });
+    document.getElementById('count').textContent = s.dataset.group === 'start'
+      ? 'Step ' + (s._pos + 1) + ' of ' + s._of
+      : 'How to add · ' + (s._pos + 1) + ' of ' + s._of;
+    document.getElementById('fill').style.width = ((s._pos + 1) / s._of * 100) + '%';
+    document.getElementById('back').disabled = cur === 0;
+    document.getElementById('next').textContent = cur === secs.length - 1 ? 'Start again' : 'Next';
+    var m = document.getElementById('main'); m.scrollTop = 0;
+    markPage();
+    if (focus) s.querySelector('h2').focus({ preventScroll: true });
+  }
+  secs.forEach(function (s) { s.querySelector('h2').tabIndex = -1; });
+  document.getElementById('back').onclick = function () { show(cur - 1); };
+  document.getElementById('next').onclick = function () { show(cur === secs.length - 1 ? 0 : cur + 1); };
+
+  // ---------- search ----------
+  function terms() { return q.value.toLowerCase().split(/\s+/).filter(Boolean); }
+  function esc(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  // puts the words in <mark>, as text nodes (never as HTML)
+  function markIn(el, ts) {
+    if (!ts.length) return 0;
+    var re = new RegExp('(' + ts.map(esc).join('|') + ')', 'gi'), n = 0, nodes = [];
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(function (t) {
+      if (!re.test(t.nodeValue)) return; re.lastIndex = 0;
+      var f = document.createDocumentFragment(), last = 0, m;
+      while ((m = re.exec(t.nodeValue))) {
+        f.appendChild(document.createTextNode(t.nodeValue.slice(last, m.index)));
+        var k = document.createElement('mark'); k.textContent = m[0]; f.appendChild(k); n++;
+        last = m.index + m[0].length;
+      }
+      f.appendChild(document.createTextNode(t.nodeValue.slice(last)));
+      t.parentNode.replaceChild(f, t);
+    });
+    return n;
+  }
+  function unmark(el) {
+    [].slice.call(el.querySelectorAll('mark')).forEach(function (k) { k.replaceWith(document.createTextNode(k.textContent)); });
+    el.normalize();
+  }
+  // the line around the first word found, for under the result
+  function snippet(s, ts) {
+    var low = s._text.toLowerCase(), at = -1;
+    ts.forEach(function (t) { var i = low.indexOf(t); if (i >= 0 && (at < 0 || i < at)) at = i; });
+    if (at < 0) return '';
+    var a = Math.max(0, at - 28), b = Math.min(s._text.length, at + 60);
+    while (a > 0 && s._text[a - 1] !== ' ') a--;
+    while (b < s._text.length && s._text[b] !== ' ') b++;
+    return (a > 0 ? '…' : '') + s._text.slice(a, b).trim() + (b < s._text.length ? '…' : '');
+  }
+  function markPage() {
+    secs.forEach(unmark);
+    var ts = terms();
+    if (!ts.length) return;
+    if (markIn(secs[cur], ts)) {
+      var k = secs[cur].querySelector('mark');
+      if (k && k.getBoundingClientRect().bottom > document.getElementById('main').clientHeight - 80) k.scrollIntoView({ block: 'center' });
+    }
+  }
+  var SUGGEST = ['quiz', 'picture', 'video', 'button', 'screen', 'table'];
+  function search() {
+    var ts = terms(), hits = 0;
+    secs.forEach(function (s, i) {
+      var b = items[i], sn = b.querySelector('.s'), t = b.querySelector('.t');
+      unmark(t);
+      // a word in the title counts most, then the extra words, then the page's words
+      var score = 0, ok = ts.every(function (x) {
+        var v = s._title.indexOf(x) >= 0 ? 100 : s._k.indexOf(x) >= 0 ? 10 : s._body.indexOf(x) >= 0 ? 1 : 0;
+        score += v; return v > 0;
+      });
+      if (!ts.length) ok = true;
+      if (ts.length && s._title === ts.join(' ')) score += 1000;
+      b.hidden = !ok;
+      b._score = score; b._i = i;
+      sn.textContent = ok && ts.length ? snippet(s, ts) : '';
+      if (ok && ts.length) { markIn(t, ts); markIn(sn, ts); hits++; }
+    });
+    // while searching: one list, best match first, no group headings
+    var order = items.slice().sort(function (a, b) { return ts.length ? (b._score - a._score) || (a._i - b._i) : a._i - b._i; });
+    order.forEach(function (b, r) { b.style.order = ts.length ? r : ''; });
+    Object.keys(heads).forEach(function (g) {
+      heads[g].hidden = !!ts.length;
+    });
+    none.hidden = !ts.length || hits > 0;
+    if (!none.hidden) {
+      none.innerHTML = '<p></p><div class="chips"></div>';
+      none.querySelector('p').textContent = 'Nothing found for “' + q.value.trim() + '”. Try a shorter word, or one of these:';
+      var c = none.querySelector('.chips');
+      SUGGEST.forEach(function (w) {
+        var x = document.createElement('button'); x.type = 'button'; x.textContent = w;
+        x.onclick = function () { q.value = w; search(); q.focus(); };
+        c.appendChild(x);
+      });
+    }
+    found.textContent = !ts.length ? '' : hits ? hits + (hits === 1 ? ' page' : ' pages') + ' found. Enter opens the first.' : '';
+    markPage();
+  }
+  // the results as they show in the list (best first)
+  function shown() { return items.filter(function (b) { return !b.hidden; }).sort(function (a, b) { return (+a.style.order || 0) - (+b.style.order || 0); }); }
+  q.addEventListener('input', search);
+  q.addEventListener('keydown', function (e) {
+    var vis = shown();
+    if (e.key === 'Enter' && vis.length) { e.preventDefault(); vis[0].click(); }
+    else if (e.key === 'ArrowDown' && vis.length) { e.preventDefault(); vis[0].focus(); }
+    else if (e.key === 'Escape') { if (q.value) { e.preventDefault(); q.value = ''; search(); } }
+  });
+  // up / down moves between the results in the side list
+  list.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    var vis = shown(), i = vis.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.key === 'ArrowUp' && i === 0) q.focus(); else (vis[i + (e.key === 'ArrowDown' ? 1 : -1)] || vis[i]).focus();
+  });
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey && (e.key === 'f' || e.key === 'F')) || (e.key === '/' && !(e.target.closest && e.target.closest('input,textarea')))) {
+      e.preventDefault(); q.focus(); q.select(); return;
+    }
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1); }
+  });
+
+  var start = parseInt(get(KEY) || '0', 10);
+  show(isNaN(start) ? 0 : start);
+})();
+</script>
+</body>
+</html>
