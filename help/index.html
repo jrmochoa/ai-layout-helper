@@ -157,6 +157,66 @@
   .tbar .tb { padding: 4px 10px; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; }
   .tbar .tb.acc { background: #005FB8; color: #fff; }
   .tbar svg { width: 14px; height: 14px; }
+  /* ---- "Try it on a phone": a looping animation (10 s), drawn in SVG + CSS ---- */
+  .tp { margin: 18px 0 20px; max-width: 600px; }
+  .tp svg { display: block; width: 100%; height: auto; font-family: "Poppins", "Segoe UI", sans-serif; }
+  .tp :is(.dd, .qb, .ring, .tap, .sb, .ok, .c1, .c2, .b2) { transform-box: fill-box; transform-origin: center; }
+  .tp .dd { transform-origin: top; }
+  .tp .steps { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; }
+  .tp .steps span { padding: 3px 10px 3px 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
+  .tp .steps i { font-style: normal; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; background: var(--tab); color: var(--green-dark); }
+  .tp .s1 { animation: tp-s1 10s infinite; } .tp .s2 { animation: tp-s2 10s infinite; } .tp .s3 { animation: tp-s3 10s infinite; }
+  @keyframes tp-s1 { 0%, 5%, 31%, 100% { background: var(--paper); border-color: var(--line); color: var(--ink-2); } 7%, 29% { background: var(--tab); border-color: var(--tab-on); color: var(--ink); } }
+  @keyframes tp-s2 { 0%, 29%, 58%, 100% { background: var(--paper); border-color: var(--line); color: var(--ink-2); } 31%, 56% { background: var(--tab); border-color: var(--tab-on); color: var(--ink); } }
+  @keyframes tp-s3 { 0%, 56%, 97%, 100% { background: var(--paper); border-color: var(--line); color: var(--ink-2); } 58%, 95% { background: var(--tab); border-color: var(--tab-on); color: var(--ink); } }
+  /* laptop: Connect menu, then the QR code box */
+  .tp .cn { opacity: 0; animation: tp-cn 10s infinite; }
+  @keyframes tp-cn { 0%, 6%, 24%, 100% { opacity: 0; } 8%, 22% { opacity: 1; } }
+  .tp .dd { opacity: 0; animation: tp-dd 10s infinite; }
+  @keyframes tp-dd { 0%, 10% { opacity: 0; transform: translateY(-4px); } 12.5%, 21% { opacity: 1; transform: none; } 23%, 100% { opacity: 0; transform: none; } }
+  .tp .ac { opacity: 0; animation: tp-ac 10s infinite; }
+  @keyframes tp-ac { 0%, 15% { opacity: 0; } 16%, 21% { opacity: 1; } 23%, 100% { opacity: 0; } }
+  .tp .qd { opacity: 0; animation: tp-qd 10s infinite; }
+  @keyframes tp-qd { 0%, 22% { opacity: 0; } 24.5%, 55% { opacity: 1; } 57.5%, 100% { opacity: 0; } }
+  .tp .qb { animation: tp-qb 10s infinite; }
+  @keyframes tp-qb { 0%, 22% { transform: scale(.94); } 25%, 100% { transform: none; } }
+  /* the designer's button changes colour while you work */
+  .tp .b1 { fill: #A5CF47; animation: tp-b1 10s infinite; }
+  @keyframes tp-b1 { 0%, 71% { fill: #A5CF47; } 73%, 96% { fill: #F2A33A; } 99%, 100% { fill: #A5CF47; } }
+  .tp .ring { opacity: 0; animation: tp-ring 10s infinite; }
+  @keyframes tp-ring { 0%, 70% { opacity: 0; transform: scale(.9); } 72% { opacity: 1; transform: none; } 76%, 100% { opacity: 0; transform: scale(1.08); } }
+  /* phone, scene A: the Companion app (always underneath); tap "scan QR code" */
+  .tp .tap { opacity: 0; animation: tp-tap 10s infinite; }
+  @keyframes tp-tap { 0%, 26% { opacity: 0; transform: scale(.3); } 27.5% { opacity: .55; transform: scale(.6); } 31%, 100% { opacity: 0; transform: scale(1.4); } }
+  .tp .sb { animation: tp-sb 10s infinite; }
+  @keyframes tp-sb { 0%, 26.5%, 30%, 100% { transform: none; } 28% { transform: scale(.96); } }
+  /* scene B: the camera finds the code */
+  .tp .pb { opacity: 0; animation: tp-pb 10s infinite; }
+  @keyframes tp-pb { 0%, 31% { opacity: 0; } 33%, 55% { opacity: 1; } 57.5%, 100% { opacity: 0; } }
+  .tp .scan { animation: tp-scan 10s infinite; }
+  @keyframes tp-scan { 0%, 34% { transform: translateY(0); opacity: 0; } 35% { opacity: 1; } 41% { transform: translateY(72px); } 47% { transform: translateY(0); opacity: 1; } 48.5%, 100% { transform: translateY(0); opacity: 0; } }
+  .tp .cor { stroke: #fff; animation: tp-cor 10s infinite; }
+  @keyframes tp-cor { 0%, 47.5% { stroke: #fff; } 49%, 100% { stroke: #A5CF47; } }
+  .tp .ok { opacity: 0; animation: tp-ok 10s infinite; }
+  @keyframes tp-ok { 0%, 48.5% { opacity: 0; transform: scale(.4); } 51% { opacity: 1; transform: scale(1.08); } 52.5%, 55% { opacity: 1; transform: none; } 57%, 100% { opacity: 0; transform: none; } }
+  /* Wi-Fi between them while they connect */
+  .tp .w1, .tp .w2, .tp .w3 { stroke: #C4C9CF; }
+  .tp .w1 { animation: tp-w1 10s infinite; } .tp .w2 { animation: tp-w2 10s infinite; } .tp .w3 { animation: tp-w3 10s infinite; }
+  @keyframes tp-w1 { 0%, 49%, 58%, 100% { stroke: #C4C9CF; } 50%, 57% { stroke: #7D9D36; } }
+  @keyframes tp-w2 { 0%, 51%, 58%, 100% { stroke: #C4C9CF; } 52%, 57% { stroke: #7D9D36; } }
+  @keyframes tp-w3 { 0%, 53%, 58%, 100% { stroke: #C4C9CF; } 54%, 57% { stroke: #7D9D36; } }
+  /* scene C: your app opens, and follows each change */
+  .tp .pc { opacity: 0; animation: tp-pc 10s infinite; }
+  @keyframes tp-pc { 0%, 56% { opacity: 0; } 58%, 96% { opacity: 1; } 98.5%, 100% { opacity: 0; } }
+  .tp .c1 { animation: tp-c1 10s infinite; } .tp .c2 { animation: tp-c2 10s infinite; }
+  @keyframes tp-c1 { 0%, 57% { opacity: 0; transform: translateY(8px); } 61%, 100% { opacity: 1; transform: none; } }
+  @keyframes tp-c2 { 0%, 59% { opacity: 0; transform: translateY(8px); } 63%, 100% { opacity: 1; transform: none; } }
+  .tp .b2 { fill: #A5CF47; animation: tp-b2 10s infinite; }
+  @keyframes tp-b2 { 0%, 77% { fill: #A5CF47; transform: none; } 79% { fill: #F2A33A; transform: scale(1.06); } 81%, 96% { fill: #F2A33A; transform: none; } 99%, 100% { fill: #A5CF47; } }
+  @media (prefers-reduced-motion: reduce) {
+    .tp *, .tp svg * { animation: none !important; }
+    .tp .pb { opacity: 0; } .tp .pc { opacity: 1; }
+  }
   /* a video (YouTube or Google Drive): picture first, plays here when clicked */
   figure.vid { margin: 18px 0 20px; max-width: 640px; }
   figure.vid .box { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #2B2F33; border: 1px solid var(--line); }
@@ -341,6 +401,95 @@
 
     <section data-group="start" data-title="Try it on a phone" data-k="companion qr code tablet android test wifi">
       <h2>Try it on a phone</h2>
+      <div class="tp">
+        <svg viewBox="0 0 600 290" role="img" aria-label="Animation: in App Inventor choose Connect, then AI Companion. A QR code shows. The phone's Companion app scans it, and your app opens on the phone. When you change the button on the computer, the phone changes too.">
+  <defs>
+    <path id="tpqr" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM11 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM20 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM4 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM0 9h1v1h-1zM9 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM12 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM0 15h1v1h-1zM6 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM9 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM0 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM11 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM18 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM17 19h1v1h-1zM20 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM20 20h1v1h-1z"/>
+    <clipPath id="tpscr"><rect x="50" y="34" width="280" height="176" rx="3"/></clipPath>
+    <clipPath id="tpph"><rect x="441" y="25" width="118" height="240" rx="13"/></clipPath>
+  </defs>
+  <!-- laptop -->
+  <rect x="40" y="24" width="300" height="196" rx="12" fill="#2B2F33"/>
+  <g clip-path="url(#tpscr)">
+    <rect x="50" y="34" width="280" height="176" fill="#F6F7F4"/>
+    <rect x="50" y="34" width="280" height="20" fill="#A5CF47"/>
+    <text x="58" y="47.5" font-size="7.5" font-weight="600" fill="#1F2328" text-anchor="start">MIT App Inventor</text>
+    <rect class="cn" x="176" y="37.5" width="40" height="13" rx="3" fill="#fff"/>
+    <text x="146" y="47" font-size="6.5" font-weight="400" fill="#1F2328" text-anchor="start">Projects</text><text x="196" y="47" font-size="6.5" font-weight="600" fill="#1F2328" text-anchor="middle">Connect</text><text x="224" y="47" font-size="6.5" font-weight="400" fill="#1F2328" text-anchor="start">Build</text>
+    <rect x="58" y="62" width="58" height="140" rx="3" fill="#fff" stroke="#DADDE1"/>
+    <text x="63" y="72" font-size="6" font-weight="600" fill="#1F2328" text-anchor="start">Palette</text><rect x="63" y="80" width="44" height="2.4" rx="1.2" fill="#DADDE1"/><rect x="63" y="89" width="36" height="2.4" rx="1.2" fill="#DADDE1"/><rect x="63" y="98" width="40" height="2.4" rx="1.2" fill="#DADDE1"/><rect x="63" y="107" width="30" height="2.4" rx="1.2" fill="#DADDE1"/><rect x="63" y="116" width="42" height="2.4" rx="1.2" fill="#DADDE1"/><rect x="63" y="125" width="34" height="2.4" rx="1.2" fill="#DADDE1"/>
+    <rect x="264" y="62" width="58" height="140" rx="3" fill="#fff" stroke="#DADDE1"/>
+    <text x="269" y="72" font-size="6" font-weight="600" fill="#1F2328" text-anchor="start">Components</text><rect x="269" y="80" width="40" height="2.4" rx="1.2" fill="#DADDE1"/><rect x="269" y="89" width="32" height="2.4" rx="1.2" fill="#DADDE1"/><rect x="269" y="98" width="36" height="2.4" rx="1.2" fill="#DADDE1"/>
+    <rect x="156" y="62" width="68" height="136" rx="9" fill="#E9F3D3" stroke="#2B2F33" stroke-width="2.5"/>
+    <rect class="ring" x="161" y="75" width="58" height="22" rx="7" fill="none" stroke="#1F2328" stroke-width="1.2" stroke-dasharray="3 2"/>
+    <rect class="b1" x="165" y="79" width="50" height="14" rx="4"/>
+    <text x="190" y="88.5" font-size="6.5" font-weight="600" fill="#1F2328" text-anchor="middle">Start</text>
+    <rect x="165" y="100" width="50" height="34" rx="5" fill="#fff"/>
+    <rect x="170" y="106" width="26" height="3" rx="1.2" fill="#4A5058"/><rect x="170" y="113.0" width="40" height="2.4" rx="1.2" fill="#DADDE1"/><rect x="170" y="118.5" width="36" height="2.4" rx="1.2" fill="#DADDE1"/><rect x="170" y="124.0" width="30" height="2.4" rx="1.2" fill="#DADDE1"/>
+    <g class="dd">
+      <rect x="176" y="51" width="80" height="42" rx="2" fill="#fff" stroke="#1F2328" stroke-width=".7"/>
+      <rect class="ac" x="176.5" y="54" width="79" height="12" fill="#99CC00"/>
+      <text x="182" y="62.5" font-size="6.5" font-weight="400" fill="#1F2328" text-anchor="start">AI Companion</text><text x="182" y="75.5" font-size="6.5" font-weight="400" fill="#1F2328" text-anchor="start">Emulator</text><text x="182" y="88" font-size="6.5" font-weight="400" fill="#1F2328" text-anchor="start">USB</text>
+    </g>
+    <g class="qd">
+      <rect x="50" y="54" width="280" height="156" fill="#000" fill-opacity=".32"/>
+      <g class="qb">
+        <rect x="128" y="66" width="124" height="136" rx="5" fill="#fff"/>
+        <text x="190" y="80" font-size="6.5" font-weight="600" fill="#1F2328" text-anchor="middle">Connect to Companion</text>
+        <use href="#tpqr" transform="translate(155 86) scale(3.333)" fill="#1F2328"/>
+        <text x="190" y="167" font-size="5.5" font-weight="400" fill="#4A5058" text-anchor="middle">Scan this code with</text><text x="190" y="175" font-size="5.5" font-weight="400" fill="#4A5058" text-anchor="middle">the Companion app</text>
+        <rect x="170" y="182" width="40" height="13" rx="3" fill="#fff" stroke="#1F2328" stroke-width=".7"/>
+        <text x="190" y="191" font-size="6" font-weight="400" fill="#1F2328" text-anchor="middle">Cancel</text>
+      </g>
+    </g>
+  </g>
+  <path d="M14 220h352l-12 13H26z" fill="#C9CDD2"/><rect x="160" y="220" width="60" height="4" rx="2" fill="#A9AEB4"/>
+  <!-- Wi-Fi -->
+  <g fill="none" stroke-width="4" stroke-linecap="round">
+    <path class="w3" d="M362 104a34 34 0 0 1 48 0"/>
+    <path class="w2" d="M370 113a22 22 0 0 1 32 0"/>
+    <path class="w1" d="M378 122a10 10 0 0 1 16 0"/>
+  </g>
+  <circle cx="386" cy="130" r="3.5" fill="#C4C9CF"/>
+  <text x="386" y="150" font-size="7.5" font-weight="400" fill="#6B7178" text-anchor="middle">same Wi-Fi</text>
+  <!-- phone -->
+  <rect x="432" y="15" width="136" height="260" rx="21" fill="#2B2F33"/>
+  <g clip-path="url(#tpph)">
+    <g class="pa">
+      <rect x="441" y="25" width="118" height="240" fill="#fff"/>
+      <rect x="441" y="25" width="118" height="30" fill="#A5CF47"/>
+      <text x="500" y="44" font-size="7.5" font-weight="600" fill="#1F2328" text-anchor="middle">MIT AI2 Companion</text>
+      <text x="452" y="76" font-size="6" font-weight="400" fill="#4A5058" text-anchor="start">Type the 6-character code</text>
+      <rect x="452" y="82" width="96" height="17" rx="3" fill="#fff" stroke="#B9BEC4"/>
+      <rect x="452" y="106" width="96" height="19" rx="4" fill="#EEF2E0" stroke="#7D9D36" stroke-width=".8"/>
+      <text x="500" y="118.5" font-size="6.5" font-weight="400" fill="#1F2328" text-anchor="middle">connect with code</text>
+      <g class="sb">
+        <rect x="452" y="132" width="96" height="19" rx="4" fill="#A5CF47" stroke="#5A7A16" stroke-width=".8"/>
+        <text x="500" y="144.5" font-size="6.5" font-weight="600" fill="#1F2328" text-anchor="middle">scan QR code</text>
+      </g>
+      <circle class="tap" cx="500" cy="141.5" r="16" fill="#1F2328"/>
+    </g>
+    <g class="pb">
+      <rect x="441" y="25" width="118" height="240" fill="#1E2124"/>
+      <rect x="461" y="104" width="78" height="78" rx="2" fill="#F4F4F2"/>
+      <use href="#tpqr" transform="translate(465 108) scale(3.333)" fill="#1F2328"/>
+      <g class="cor" fill="none" stroke-width="3" stroke-linecap="round">
+        <path d="M454 108v-11h11M535 97h11v11M546 178v11h-11M465 189h-11v-11"/>
+      </g>
+      <rect class="scan" x="458" y="106" width="84" height="2.5" rx="1" fill="#A5CF47"/>
+      <g class="ok"><circle cx="500" cy="143" r="16" fill="#A5CF47"/><path d="m492 143 5.5 5.5 10-11" fill="none" stroke="#1F2328" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <text x="500" y="222" font-size="6.5" font-weight="400" fill="#fff" text-anchor="middle">Point at the code</text>
+    </g>
+    <g class="pc">
+      <rect x="441" y="25" width="118" height="240" fill="#E9F3D3"/>
+      <g class="c1"><rect class="b2" x="455" y="56" width="90" height="28" rx="7"/><text x="500" y="73.5" font-size="9" font-weight="600" fill="#1F2328" text-anchor="middle">Start</text></g>
+      <g class="c2"><rect x="455" y="94" width="90" height="64" rx="8" fill="#fff"/><rect x="463" y="104" width="46" height="4.5" rx="1.2" fill="#4A5058"/><rect x="463" y="115" width="74" height="3" rx="1.2" fill="#DADDE1"/><rect x="463" y="123" width="68" height="3" rx="1.2" fill="#DADDE1"/><rect x="463" y="131" width="72" height="3" rx="1.2" fill="#DADDE1"/><rect x="463" y="139" width="54" height="3" rx="1.2" fill="#DADDE1"/></g>
+    </g>
+  </g>
+  <rect x="482" y="19" width="36" height="5" rx="2.5" fill="#1F2328"/>
+</svg>
+        <div class="steps" aria-hidden="true"><span class="s1"><i>1</i>Connect, AI Companion</span><span class="s2"><i>2</i>Scan the code</span><span class="s3"><i>3</i>Your app opens</span></div>
+      </div>
       <ol>
         <li>Install <strong>MIT AI2 Companion</strong> on the phone or tablet (Play Store).</li>
         <li>In App Inventor, open <b class="k">Connect</b> and choose <b class="k">AI Companion</b>. A QR code shows up.</li>
