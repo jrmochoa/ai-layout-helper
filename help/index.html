@@ -157,7 +157,7 @@
   .tbar .tb { padding: 4px 10px; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; }
   .tbar .tb.acc { background: #005FB8; color: #fff; }
   .tbar svg { width: 14px; height: 14px; }
-  /* ---- Step animations (Lottie): Step 2 "Sign in" (make_step2.py -> step2.js), Step 3 "Start a project" (make_step3.py -> step3.js), Step 4 "Add parts" (make_step4.py -> step4.js), "Change a part: right-click it" (make_step5.py -> step5.js), "Make a button do something" (make_step6.py -> step6.js), Step 8 "Save and finish" (make_step8.py -> step8.js), "Updates and About" (make_step9.py -> step9.js) ---- */
+  /* ---- Step animations (Lottie): Step 1 "Welcome" (make_step1.py -> step1.js), Step 2 "Sign in" (make_step2.py -> step2.js), Step 3 "Start a project" (make_step3.py -> step3.js), Step 4 "Add parts" (make_step4.py -> step4.js), "Change a part: right-click it" (make_step5.py -> step5.js), "Make a button do something" (make_step6.py -> step6.js), Step 8 "Save and finish" (make_step8.py -> step8.js), "Updates and About" (make_step9.py -> step9.js) ---- */
   .lot { margin: 18px 0 20px; width: 100%; max-width: 600px; aspect-ratio: 600 / 340; }
   .lot svg { display: block; }
   /* ---- "Try it on a phone": a looping animation (10 s), drawn in SVG + CSS ---- */
@@ -315,7 +315,8 @@
       <h2>Welcome</h2>
       <p>This app is <strong>MIT App Inventor</strong> with the <strong>Layout Helper</strong> inside it. The helper adds good-looking parts to your app in one click: buttons, info cards, a bottom bar and backgrounds. It also makes the blocks for you.</p>
       <p>Go through the steps in order, or pick any step on the left. Looking for one thing, like a quiz? Type it in the <strong>search box</strong> at the top left. You can open this tutorial again at any time with the <b class="k">Tutorial</b> button at the top right of the app.</p>
-      <div class="pic">
+      <div class="lot" data-anim="STEP1" data-still="104" data-pic="picWelcome" role="img" aria-label="In the Add list, one click each puts an info card, a button, a bottom bar and a background on the phone. The Blocks view shows the blocks the helper made. Then the Tutorial button opens this tutorial, and typing quiz in the search box finds the Quiz page." hidden></div>
+      <div class="pic" id="picWelcome">
         <div class="tbar" aria-hidden="true">
           <span>←</span><span>→</span><span>⟳</span><span>⌂</span>
           <span class="sp">MIT App Inventor</span>
@@ -1085,6 +1086,7 @@
 <script src="step5.js"></script>
 <script src="step6.js"></script>
 <script src="step9.js"></script>
+<script src="step1.js"></script>
 <script src="step8.js"></script>
 <script src="step2.js"></script>
 <script src="step3.js"></script>
