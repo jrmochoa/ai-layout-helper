@@ -157,7 +157,7 @@
   .tbar .tb { padding: 4px 10px; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; }
   .tbar .tb.acc { background: #005FB8; color: #fff; }
   .tbar svg { width: 14px; height: 14px; }
-  /* ---- Step animations (Lottie): Step 2 "Sign in" (make_step2.py -> step2.js), Step 4 "Add parts" (make_step4.py -> step4.js), Step 8 "Save and finish" (make_step8.py -> step8.js) ---- */
+  /* ---- Step animations (Lottie): Step 2 "Sign in" (make_step2.py -> step2.js), Step 3 "Start a project" (make_step3.py -> step3.js), Step 4 "Add parts" (make_step4.py -> step4.js), Step 8 "Save and finish" (make_step8.py -> step8.js) ---- */
   .lot { margin: 18px 0 20px; width: 100%; max-width: 600px; aspect-ratio: 600 / 340; }
   .lot svg { display: block; }
   /* ---- "Try it on a phone": a looping animation (10 s), drawn in SVG + CSS ---- */
@@ -343,6 +343,7 @@
         <li>Type a name with no spaces, for example <code>MyVolcanoApp</code>, and press <b class="k">OK</b>.</li>
         <li>To keep working on an old project, open <b class="k">My Projects</b> and click its name.</li>
       </ol>
+      <div class="lot" data-anim="STEP3" data-still="130" role="img" aria-label="Open Projects and click Start new project. Type MyVolcanoApp with no spaces and click OK: the Designer opens with a phone in the middle. To open an old project, click the back arrow and click its name in My Projects." hidden></div>
       <p>The middle of the screen shows a phone. Everything you add shows up on it.</p>
     </section>
 
@@ -1080,6 +1081,7 @@
 <script src="step4.js"></script>
 <script src="step8.js"></script>
 <script src="step2.js"></script>
+<script src="step3.js"></script>
 <script>
 // Step animations (Lottie, made by lottie/make_step*.py): each .lot plays only while it is on screen;
 // reduced motion = one still frame (data-still). Built the first time its step shows, after the font loads:
