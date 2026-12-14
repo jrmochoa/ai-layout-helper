@@ -157,7 +157,7 @@
   .tbar .tb { padding: 4px 10px; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; }
   .tbar .tb.acc { background: #005FB8; color: #fff; }
   .tbar svg { width: 14px; height: 14px; }
-  /* ---- Step animations (Lottie): Step 2 "Sign in" (make_step2.py -> step2.js), Step 3 "Start a project" (make_step3.py -> step3.js), Step 4 "Add parts" (make_step4.py -> step4.js), "Change a part: right-click it" (make_step5.py -> step5.js), "Make a button do something" (make_step6.py -> step6.js), Step 8 "Save and finish" (make_step8.py -> step8.js) ---- */
+  /* ---- Step animations (Lottie): Step 2 "Sign in" (make_step2.py -> step2.js), Step 3 "Start a project" (make_step3.py -> step3.js), Step 4 "Add parts" (make_step4.py -> step4.js), "Change a part: right-click it" (make_step5.py -> step5.js), "Make a button do something" (make_step6.py -> step6.js), Step 8 "Save and finish" (make_step8.py -> step8.js), "Updates and About" (make_step9.py -> step9.js) ---- */
   .lot { margin: 18px 0 20px; width: 100%; max-width: 600px; aspect-ratio: 600 / 340; }
   .lot svg { display: block; }
   /* ---- "Try it on a phone": a looping animation (10 s), drawn in SVG + CSS ---- */
@@ -564,7 +564,8 @@
     <section data-group="start" data-title="Updates and About" data-k="update version new about download">
       <h2>Updates and About</h2>
       <p>When a new version of the MIT App Inventor Layout Helper is ready, a box saying <b class="k">Update ready</b> opens when the app starts, and a blue <b class="k">Update to …</b> button shows at the top right. Click <b class="k">Update now</b> or the blue button: the app downloads the new version, closes and opens again by itself.</p>
-      <div class="pic" aria-hidden="true">
+      <div class="lot" data-anim="STEP9" data-still="46" data-pic="picUpd" role="img" aria-label="The Update ready box opens when the app starts. Click Update now: the new version downloads, the app closes and opens again, and you sign in again. Then click the About button: it says You have the newest version." hidden></div>
+      <div class="pic" id="picUpd" aria-hidden="true">
         <div class="tbar">
           <span class="sp">MIT App Inventor</span>
           <span class="tb acc"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M4.5 6.8 8 10.3l3.5-3.5M3 13.5h10"/></svg>Update to 1.2.0</span>
@@ -1083,6 +1084,7 @@
 <script src="step4.js"></script>
 <script src="step5.js"></script>
 <script src="step6.js"></script>
+<script src="step9.js"></script>
 <script src="step8.js"></script>
 <script src="step2.js"></script>
 <script src="step3.js"></script>
