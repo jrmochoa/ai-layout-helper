@@ -157,7 +157,7 @@
   .tbar .tb { padding: 4px 10px; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; }
   .tbar .tb.acc { background: #005FB8; color: #fff; }
   .tbar svg { width: 14px; height: 14px; }
-  /* ---- Step animations (Lottie): Step 2 "Sign in" (make_step2.py -> step2.js), Step 3 "Start a project" (make_step3.py -> step3.js), Step 4 "Add parts" (make_step4.py -> step4.js), "Change a part: right-click it" (make_step5.py -> step5.js), Step 8 "Save and finish" (make_step8.py -> step8.js) ---- */
+  /* ---- Step animations (Lottie): Step 2 "Sign in" (make_step2.py -> step2.js), Step 3 "Start a project" (make_step3.py -> step3.js), Step 4 "Add parts" (make_step4.py -> step4.js), "Change a part: right-click it" (make_step5.py -> step5.js), "Make a button do something" (make_step6.py -> step6.js), Step 8 "Save and finish" (make_step8.py -> step8.js) ---- */
   .lot { margin: 18px 0 20px; width: 100%; max-width: 600px; aspect-ratio: 600 / 340; }
   .lot svg { display: block; }
   /* ---- "Try it on a phone": a looping animation (10 s), drawn in SVG + CSS ---- */
@@ -405,7 +405,8 @@
     <section data-group="start" data-title="Make a button do something" data-k="click tap action blocks when clicked">
       <h2>Make a button do something</h2>
       <p>Right-click a button. The second half of the menu says what happens when someone taps it. The helper makes the blocks for you, so you do not need to drag them yourself.</p>
-      <div class="pic" aria-hidden="true">
+      <div class="lot" data-anim="STEP6" data-still="140" data-pic="picClick" role="img" aria-label="Right-click the Start button. Under When Button1 is clicked, choose Play a video. Paste the video link and click Add. Right-click the button again: the menu now says Change the video, with the link it plays." hidden></div>
+      <div class="pic" id="picClick" aria-hidden="true">
         <div class="menu">
           <div class="cap">When it is clicked</div>
           <div>Open another screen…</div>
@@ -1081,6 +1082,7 @@
 <script src="lottie_light.min.js"></script>
 <script src="step4.js"></script>
 <script src="step5.js"></script>
+<script src="step6.js"></script>
 <script src="step8.js"></script>
 <script src="step2.js"></script>
 <script src="step3.js"></script>
