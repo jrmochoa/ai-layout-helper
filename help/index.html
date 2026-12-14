@@ -157,6 +157,9 @@
   .tbar .tb { padding: 4px 10px; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; }
   .tbar .tb.acc { background: #005FB8; color: #fff; }
   .tbar svg { width: 14px; height: 14px; }
+  /* ---- Step 4 "Add parts": a Lottie animation (lottie/make_step4.py -> step4.js), the still picture is the fallback ---- */
+  .lot { margin: 18px 0 20px; width: 100%; max-width: 600px; aspect-ratio: 600 / 340; }
+  .lot svg { display: block; }
   /* ---- "Try it on a phone": a looping animation (10 s), drawn in SVG + CSS ---- */
   .tp { margin: 18px 0 20px; max-width: 600px; }
   .tp svg { display: block; width: 100%; height: auto; font-family: "Poppins", "Segoe UI", sans-serif; }
@@ -345,7 +348,8 @@
     <section data-group="start" data-title="Add parts" data-k="add list palette part">
       <h2>Add parts from the Add list</h2>
       <p>The <strong>Add</strong> list on the left replaces App Inventor's long Palette. Click a row and the part goes at the end of the screen.</p>
-      <div class="pic" aria-hidden="true">
+      <div class="lot" id="lotAdd" role="img" aria-label="Click Info card, Button and Both in the Add list: each part shows up on the phone." hidden></div>
+      <div class="pic" id="picAdd" aria-hidden="true">
         <div class="card">
           <h3>Add</h3>
           <h4>One part</h4>
@@ -1068,6 +1072,31 @@
 
   var start = parseInt(get(KEY) || '0', 10);
   show(isNaN(start) ? 0 : start);
+})();
+</script>
+<script src="lottie_light.min.js"></script>
+<script src="step4.js"></script>
+<script>
+// Step 4: play the Add list animation only while it is on screen; reduced motion = one still frame with every part.
+// It is built the first time Step 4 shows (and after the font loads): hidden text cannot be measured.
+(function () {
+  var box = document.getElementById('lotAdd'), pic = document.getElementById('picAdd');
+  if (!box || !pic || !window.lottie || !window.STEP4 || !('IntersectionObserver' in window)) return;
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches, an = null, seen = false;
+  function build() {
+    an = lottie.loadAnimation({ container: box, renderer: 'svg', loop: !still, autoplay: false, animationData: window.STEP4 });
+    function go() { if (still) an.goToAndStop(214, true); else if (seen) an.play(); }
+    if (an.isLoaded) go(); else an.addEventListener('DOMLoaded', go);
+  }
+  new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      seen = e.isIntersecting;
+      if (!an) { if (seen && !box.dataset.b) (box.dataset.b = 1, document.fonts ? document.fonts.load('600 12px Poppins').then(build, build) : build()); return; }
+      if (still) return;
+      if (seen) an.play(); else an.pause();
+    });
+  }).observe(pic.parentNode);
+  box.hidden = false; pic.style.display = 'none';
 })();
 </script>
 </body>
