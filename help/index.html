@@ -157,7 +157,7 @@
   .tbar .tb { padding: 4px 10px; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; }
   .tbar .tb.acc { background: #005FB8; color: #fff; }
   .tbar svg { width: 14px; height: 14px; }
-  /* ---- Step animations (Lottie): Step 4 "Add parts" (make_step4.py -> step4.js), Step 8 "Save and finish" (make_step8.py -> step8.js) ---- */
+  /* ---- Step animations (Lottie): Step 2 "Sign in" (make_step2.py -> step2.js), Step 4 "Add parts" (make_step4.py -> step4.js), Step 8 "Save and finish" (make_step8.py -> step8.js) ---- */
   .lot { margin: 18px 0 20px; width: 100%; max-width: 600px; aspect-ratio: 600 / 340; }
   .lot svg { display: block; }
   /* ---- "Try it on a phone": a looping animation (10 s), drawn in SVG + CSS ---- */
@@ -332,7 +332,8 @@
         <li><strong>You have a code:</strong> type its four words in the four boxes, then press <b class="k">Enter with Revisit Code</b>.</li>
         <li><strong>No code yet:</strong> press <b class="k">Continue Without An Account</b>. App Inventor makes a new code for you. <strong>Write it down</strong> in your notebook right away.</li>
       </ol>
-      <div class="warn"><strong>Keep your code safe</strong>When you close this app, it forgets that you signed in (like a Guest window). Your projects stay saved in App Inventor under your code. Without the code you cannot open them again.</div>
+      <div class="lot" data-anim="STEP2" data-still="240" role="img" aria-label="Click Continue Without An Account and write the new code in your notebook. Next time, type the four words in the four boxes and click Enter with Revisit Code." hidden></div>
+    <div class="warn"><strong>Keep your code safe</strong>When you close this app, it forgets that you signed in (like a Guest window). Your projects stay saved in App Inventor under your code. Without the code you cannot open them again.</div>
     </section>
 
     <section data-group="start" data-title="Start a project" data-k="new project open my projects name">
@@ -1078,6 +1079,7 @@
 <script src="lottie_light.min.js"></script>
 <script src="step4.js"></script>
 <script src="step8.js"></script>
+<script src="step2.js"></script>
 <script>
 // Step animations (Lottie, made by lottie/make_step*.py): each .lot plays only while it is on screen;
 // reduced motion = one still frame (data-still). Built the first time its step shows, after the font loads:
