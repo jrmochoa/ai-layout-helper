@@ -332,7 +332,7 @@
         <li><strong>You have a code:</strong> type its four words in the four boxes, then press <b class="k">Enter with Revisit Code</b>.</li>
         <li><strong>No code yet:</strong> press <b class="k">Continue Without An Account</b>. App Inventor makes a new code for you. <strong>Write it down</strong> in your notebook right away.</li>
       </ol>
-      <div class="lot" data-anim="STEP2" data-still="240" role="img" aria-label="Click Continue Without An Account and write the new code in your notebook. Next time, type the four words in the four boxes and click Enter with Revisit Code." hidden></div>
+      <div class="lot" data-anim="STEP2" data-still="120" role="img" aria-label="Click Continue Without An Account. App Inventor shows your code in a Welcome pop-up; write it in your notebook and click Continue. Next time, type the four words in the four boxes and click Enter with Revisit Code." hidden></div>
     <div class="warn"><strong>Keep your code safe</strong>When you close this app, it forgets that you signed in (like a Guest window). Your projects stay saved in App Inventor under your code. Without the code you cannot open them again.</div>
     </section>
 
@@ -1108,5 +1108,7 @@
   });
 })();
 </script>
+<script>/* no right-click menu on the Tutorial (still allowed in text boxes) */
+document.addEventListener("contextmenu",function(e){var t=e.target;if(t&&t.closest&&t.closest("input,textarea,[contenteditable=true]"))return;e.preventDefault();});</script>
 </body>
 </html>
