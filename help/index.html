@@ -157,7 +157,7 @@
   .tbar .tb { padding: 4px 10px; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; }
   .tbar .tb.acc { background: #005FB8; color: #fff; }
   .tbar svg { width: 14px; height: 14px; }
-  /* ---- Step animations (Lottie): Step 2 "Sign in" (make_step2.py -> step2.js), Step 3 "Start a project" (make_step3.py -> step3.js), Step 4 "Add parts" (make_step4.py -> step4.js), Step 8 "Save and finish" (make_step8.py -> step8.js) ---- */
+  /* ---- Step animations (Lottie): Step 2 "Sign in" (make_step2.py -> step2.js), Step 3 "Start a project" (make_step3.py -> step3.js), Step 4 "Add parts" (make_step4.py -> step4.js), "Change a part: right-click it" (make_step5.py -> step5.js), Step 8 "Save and finish" (make_step8.py -> step8.js) ---- */
   .lot { margin: 18px 0 20px; width: 100%; max-width: 600px; aspect-ratio: 600 / 340; }
   .lot svg { display: block; }
   /* ---- "Try it on a phone": a looping animation (10 s), drawn in SVG + CSS ---- */
@@ -381,7 +381,8 @@
     <section data-group="start" data-title="Change a part" data-k="right-click right click menu edit">
       <h2>Change a part: right-click it</h2>
       <p><strong>Right-click</strong> a part on the phone. A menu shows what you can do with it.</p>
-      <div class="pic" aria-hidden="true">
+      <div class="lot" data-anim="STEP5" data-still="80" data-pic="picMenu" role="img" aria-label="Right-click the Start button on the phone: a menu shows Set the text, Design the button and more. Right-click the info card: its menu shows Edit the words, Card style, Duplicate the info card, Move and Delete." hidden></div>
+      <div class="pic" id="picMenu" aria-hidden="true">
         <div class="menu">
           <div class="cap">A button</div>
           <div>Set the text…</div>
@@ -1079,6 +1080,7 @@
 </script>
 <script src="lottie_light.min.js"></script>
 <script src="step4.js"></script>
+<script src="step5.js"></script>
 <script src="step8.js"></script>
 <script src="step2.js"></script>
 <script src="step3.js"></script>
