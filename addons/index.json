@@ -1,0 +1,57 @@
+{
+ "format": 1,
+ "addons": [
+  {
+   "id": "periodic-table",
+   "type": "PeriodicTable",
+   "name": "Periodic table",
+   "subject": "Science",
+   "desc": "All 118 elements in colour groups. Tap one to see its mass, electrons, melting point and more. Search by name or symbol.",
+   "ver": "1.0",
+   "file": "io.aihelper.periodictable.aix",
+   "size": 108175,
+   "sha256": "4be4369bf134a9dbefd6d69e29232013dd6fe5d43ea5b630a0e808ce4398ec8d",
+   "icon": "M3 4h3v3H3zM18 4h3v3h-3zM3 10h18v4H3zM6 17h15v3H6z",
+   "method": "Open"
+  },
+  {
+   "id": "unit-converter",
+   "type": "UnitConverter",
+   "name": "Unit converter",
+   "subject": "Math and Science",
+   "desc": "Change a number to other units in length, mass, temperature, time, speed and 7 more kinds. It shows how each answer is worked out.",
+   "ver": "1.0",
+   "file": "io.aihelper.unitconverter.aix",
+   "size": 77668,
+   "sha256": "e63c3dae7e922ef34886d6c766fe809126464ff07bafa40cf3634270eddd5ad4",
+   "icon": "M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4",
+   "method": "Open"
+  },
+  {
+   "id": "solar-system",
+   "type": "SolarSystem",
+   "name": "Solar system",
+   "subject": "Science",
+   "desc": "The Sun and 8 planets moving on their orbits. Tap a planet for its facts, your weight there and its size next to the others.",
+   "ver": "1.0",
+   "file": "io.aihelper.solarsystem.aix",
+   "size": 91372,
+   "sha256": "34463d4a04aa16552fa2f35938cca4e3c4794c511c70dfa90b83f9c351d67475",
+   "icon": "M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M2.5 12a9.5 4 0 1 0 19 0a9.5 4 0 1 0-19 0M17 6.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0",
+   "method": "Open"
+  },
+  {
+   "id": "bmi-fitness",
+   "type": "BmiFitness",
+   "name": "BMI & Fitness",
+   "subject": "MAPEH",
+   "desc": "Work out your BMI and see your group on the WHO chart for your age. Find your heart rate zones and count your pulse.",
+   "ver": "1.0",
+   "file": "io.aihelper.bmifitness.aix",
+   "size": 85857,
+   "sha256": "39550bbf18168bf5b105f74f0b5887ccb781817856ec9109f4a04a8c3bb87bab",
+   "icon": "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM7.5 11a4.5 4.5 0 0 1 9 0zM12 11l1.6-2.4",
+   "method": "Open"
+  }
+ ]
+}
